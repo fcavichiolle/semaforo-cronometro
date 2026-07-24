@@ -15,8 +15,7 @@
             margin: 0;
             font-family: 'Press Start 2P', cursive;
             
-            /* Fundo padrão */
-            background-image: url('image_93ec89.jpg.jfif');
+            background-image: url('image_93ec89.jpg');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -35,6 +34,10 @@
             gap: 25px;
             color: #ffffff;
             text-shadow: 2px 2px 0px #000000;
+            
+            /* Garante que o painel não ultrapasse a largura da tela */
+            max-width: 90%; 
+            box-sizing: border-box;
         }
 
         .controles {
@@ -68,7 +71,6 @@
             border-color: #ffcc00;
         }
 
-        /* Estilo unificado para os botões e input de arquivo */
         .btn-acao {
             font-family: 'Press Start 2P', cursive;
             padding: 12px 15px;
@@ -92,7 +94,6 @@
         .btn-azul { background-color: #0088ff; }
         .btn-verde { background-color: #00cc00; }
         
-        /* Esconde o input de arquivo real e estiliza o label como botão */
         input[type="file"] {
             display: none;
         }
@@ -101,6 +102,7 @@
             font-size: 3.5rem;
             color: #ffffaa;
             letter-spacing: 4px;
+            text-align: center;
         }
 
         .semaforo {
@@ -140,6 +142,33 @@
         .verde.ativo {
             background-color: #00ff00;
             box-shadow: 0 0 15px #00ff00, inset 4px 4px 0px #88ff88;
+        }
+
+        /* --- REGRAS DE RESPONSIVIDADE PARA CELULARES --- */
+        @media (max-width: 600px) {
+            .painel {
+                padding: 15px;
+                gap: 15px;
+            }
+            .display-tempo {
+                font-size: 2.2rem; /* Fonte do tempo menor */
+            }
+            .luz {
+                width: 50px; /* Luzes menores */
+                height: 50px;
+            }
+            .controles input[type="number"] {
+                width: 60px;
+                font-size: 12px;
+                padding: 8px;
+            }
+            .btn-acao {
+                padding: 10px 12px;
+                font-size: 8px; /* Texto dos botões menor */
+            }
+            .controles {
+                gap: 10px;
+            }
         }
     </style>
 </head>
@@ -181,7 +210,7 @@
     <script>
         let intervalo;
         let contextoAudio;
-        let somAtivo = true; // Variável para controlar o mute
+        let somAtivo = true;
 
         function inicializarAudio() {
             if (!contextoAudio) {
@@ -189,9 +218,8 @@
             }
         }
 
-        // Toca um bipe curto
         function tocarBipCurto() {
-            if (!contextoAudio || !somAtivo) return; // Não toca se estiver mutado
+            if (!contextoAudio || !somAtivo) return; 
             const oscilador = contextoAudio.createOscillator();
             const ganho = contextoAudio.createGain();
 
@@ -208,9 +236,8 @@
             oscilador.stop(contextoAudio.currentTime + 0.1); 
         }
 
-        // Toca sirene
         function tocarSirene() {
-            if (!contextoAudio || !somAtivo) return; // Não toca se estiver mutado
+            if (!contextoAudio || !somAtivo) return; 
             const oscilador = contextoAudio.createOscillator();
             const ganho = contextoAudio.createGain();
 
@@ -289,25 +316,20 @@
             }, 1000);
         }
 
-        // --- NOVAS FUNCIONALIDADES ---
-
-        // Lógica de Mutar o Som
         document.getElementById('btnMutar').addEventListener('click', function() {
-            somAtivo = !somAtivo; // Inverte o estado
+            somAtivo = !somAtivo;
             if (somAtivo) {
                 this.textContent = "SOM: ON";
-                this.style.backgroundColor = "#0088ff"; // Azul
+                this.style.backgroundColor = "#0088ff";
             } else {
                 this.textContent = "SOM: OFF";
-                this.style.backgroundColor = "#ff3333"; // Vermelho
+                this.style.backgroundColor = "#ff3333";
             }
         });
 
-        // Lógica para Trocar o Fundo
         document.getElementById('inputFundo').addEventListener('change', function(event) {
             const arquivo = event.target.files[0];
             if (arquivo) {
-                // Cria uma URL temporária para a imagem escolhida pelo usuário
                 const urlImagem = URL.createObjectURL(arquivo);
                 document.body.style.backgroundImage = `url('${urlImagem}')`;
             }
