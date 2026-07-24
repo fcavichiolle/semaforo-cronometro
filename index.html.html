@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronômetro Visual 16-Bits</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Press Start 2P', cursive;
+            
+            /* Fundo padrão */
+            background-image: url('image_93ec89.jpg.jfif');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            image-rendering: pixelated; 
+            transition: background-image 0.5s ease;
+        }
+
+        .painel {
+            background-color: #0000aa;
+            border: 6px solid #ffffff;
+            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.8), inset -4px -4px 0px rgba(0, 0, 0, 0.4);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            color: #ffffff;
+            text-shadow: 2px 2px 0px #000000;
+        }
+
+        .controles {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .controles label.texto {
+            font-size: 10px;
+            line-height: 1.5;
+            text-align: right;
+        }
+
+        .controles input[type="number"] {
+            font-family: 'Press Start 2P', cursive;
+            padding: 10px;
+            font-size: 14px;
+            width: 80px;
+            border: 4px solid #000;
+            background: #fff;
+            color: #000;
+            text-align: center;
+            box-shadow: inset 4px 4px 0px #cccccc;
+        }
+
+        .controles input:focus {
+            outline: none;
+            border-color: #ffcc00;
+        }
+
+        /* Estilo unificado para os botões e input de arquivo */
+        .btn-acao {
+            font-family: 'Press Start 2P', cursive;
+            padding: 12px 15px;
+            font-size: 10px;
+            cursor: pointer;
+            background-color: #ff3333;
+            color: white;
+            border: 4px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            text-shadow: 2px 2px 0px #000;
+            text-transform: uppercase;
+            transition: transform 0.1s;
+            text-align: center;
+        }
+
+        .btn-acao:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #000;
+        }
+
+        .btn-azul { background-color: #0088ff; }
+        .btn-verde { background-color: #00cc00; }
+        
+        /* Esconde o input de arquivo real e estiliza o label como botão */
+        input[type="file"] {
+            display: none;
+        }
+
+        .display-tempo {
+            font-size: 3.5rem;
+            color: #ffffaa;
+            letter-spacing: 4px;
+        }
+
+        .semaforo {
+            background-color: #555555;
+            border: 6px solid #222222;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.8), inset -4px -4px 0px rgba(0,0,0,0.5);
+        }
+
+        .caixa-luz {
+            background-color: #111;
+            padding: 5px;
+            border: 4px solid #333;
+            box-shadow: inset 4px 4px 0px #000;
+        }
+
+        .luz {
+            width: 64px;
+            height: 64px;
+            background-color: #222;
+            border-radius: 8px;
+        }
+
+        .vermelho.ativo {
+            background-color: #ff0000;
+            box-shadow: 0 0 15px #ff0000, inset 4px 4px 0px #ff8888;
+        }
+
+        .amarelo.ativo {
+            background-color: #ffff00;
+            box-shadow: 0 0 15px #ffff00, inset 4px 4px 0px #ffffaa;
+        }
+
+        .verde.ativo {
+            background-color: #00ff00;
+            box-shadow: 0 0 15px #00ff00, inset 4px 4px 0px #88ff88;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="painel">
+        <div class="controles">
+            <!-- Botão de alterar fundo -->
+            <label class="btn-acao btn-azul">
+                MUDAR FUNDO
+                <input type="file" id="inputFundo" accept="image/*">
+            </label>
+            
+            <!-- Botão de Mutar -->
+            <button class="btn-acao btn-azul" id="btnMutar">SOM: ON</button>
+        </div>
+
+        <div class="controles">
+            <label class="texto" for="inputTempo">TEMPO<br>(SEGS):</label>
+            <input type="number" id="inputTempo" min="1" value="60">
+            <button class="btn-acao btn-verde" id="btnIniciar">START</button>
+        </div>
+
+        <div class="display-tempo" id="display">01:00</div>
+
+        <div class="semaforo">
+            <div class="caixa-luz">
+                <div class="luz vermelho" id="luzVermelha"></div>
+            </div>
+            <div class="caixa-luz">
+                <div class="luz amarelo" id="luzAmarela"></div>
+            </div>
+            <div class="caixa-luz">
+                <div class="luz verde" id="luzVerde"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let intervalo;
+        let contextoAudio;
+        let somAtivo = true; // Variável para controlar o mute
+
+        function inicializarAudio() {
+            if (!contextoAudio) {
+                contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Toca um bipe curto
+        function tocarBipCurto() {
+            if (!contextoAudio || !somAtivo) return; // Não toca se estiver mutado
+            const oscilador = contextoAudio.createOscillator();
+            const ganho = contextoAudio.createGain();
+
+            oscilador.type = 'square'; 
+            oscilador.frequency.setValueAtTime(600, contextoAudio.currentTime); 
+
+            ganho.gain.setValueAtTime(0.1, contextoAudio.currentTime);
+            ganho.gain.exponentialRampToValueAtTime(0.001, contextoAudio.currentTime + 0.1); 
+
+            oscilador.connect(ganho);
+            ganho.connect(contextoAudio.destination);
+
+            oscilador.start();
+            oscilador.stop(contextoAudio.currentTime + 0.1); 
+        }
+
+        // Toca sirene
+        function tocarSirene() {
+            if (!contextoAudio || !somAtivo) return; // Não toca se estiver mutado
+            const oscilador = contextoAudio.createOscillator();
+            const ganho = contextoAudio.createGain();
+
+            oscilador.type = 'sawtooth';
+            const agora = contextoAudio.currentTime;
+
+            oscilador.frequency.setValueAtTime(400, agora);
+            for (let i = 0; i < 6; i++) {
+                oscilador.frequency.linearRampToValueAtTime(800, agora + (i * 0.5) + 0.25);
+                oscilador.frequency.linearRampToValueAtTime(400, agora + (i * 0.5) + 0.5);
+            }
+
+            ganho.gain.setValueAtTime(0.1, agora);
+            ganho.gain.linearRampToValueAtTime(0.1, agora + 2.5);
+            ganho.gain.linearRampToValueAtTime(0.001, agora + 3.0); 
+
+            oscilador.connect(ganho);
+            ganho.connect(contextoAudio.destination);
+
+            oscilador.start();
+            oscilador.stop(agora + 3.0); 
+        }
+
+        function formatarTempo(segundos) {
+            const m = Math.floor(segundos / 60).toString().padStart(2, '0');
+            const s = (segundos % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function atualizarLuzes(corAtiva) {
+            document.getElementById('luzVermelha').classList.remove('ativo');
+            document.getElementById('luzAmarela').classList.remove('ativo');
+            document.getElementById('luzVerde').classList.remove('ativo');
+
+            if (corAtiva) {
+                const luz = document.getElementById(`luz${corAtiva.charAt(0).toUpperCase() + corAtiva.slice(1)}`);
+                if(luz) luz.classList.add('ativo');
+            }
+        }
+
+        function iniciarCronometro() {
+            inicializarAudio();
+            clearInterval(intervalo);
+
+            const input = document.getElementById('inputTempo');
+            let tempoTotal = parseInt(input.value); 
+
+            if (isNaN(tempoTotal) || tempoTotal <= 0) {
+                alert("Insira um valor valido!");
+                return;
+            }
+
+            let tempoRestante = tempoTotal;
+            const metadeTempo = tempoTotal / 2; 
+
+            const display = document.getElementById('display');
+            display.textContent = formatarTempo(tempoRestante);
+            
+            atualizarLuzes('verde');
+
+            intervalo = setInterval(() => {
+                tempoRestante--;
+                display.textContent = formatarTempo(tempoRestante);
+
+                if (tempoRestante <= 0) {
+                    clearInterval(intervalo);
+                    atualizarLuzes('vermelha');
+                    tocarSirene(); 
+                } else if (tempoRestante <= metadeTempo) {
+                    atualizarLuzes('amarela');
+                    
+                    if (tempoRestante <= 5) {
+                        tocarBipCurto();
+                    }
+                }
+            }, 1000);
+        }
+
+        // --- NOVAS FUNCIONALIDADES ---
+
+        // Lógica de Mutar o Som
+        document.getElementById('btnMutar').addEventListener('click', function() {
+            somAtivo = !somAtivo; // Inverte o estado
+            if (somAtivo) {
+                this.textContent = "SOM: ON";
+                this.style.backgroundColor = "#0088ff"; // Azul
+            } else {
+                this.textContent = "SOM: OFF";
+                this.style.backgroundColor = "#ff3333"; // Vermelho
+            }
+        });
+
+        // Lógica para Trocar o Fundo
+        document.getElementById('inputFundo').addEventListener('change', function(event) {
+            const arquivo = event.target.files[0];
+            if (arquivo) {
+                // Cria uma URL temporária para a imagem escolhida pelo usuário
+                const urlImagem = URL.createObjectURL(arquivo);
+                document.body.style.backgroundImage = `url('${urlImagem}')`;
+            }
+        });
+
+        document.getElementById('btnIniciar').addEventListener('click', iniciarCronometro);
+    </script>
+</body>
+</html>
