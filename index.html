@@ -1,20 +1,26 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <!-- Viewport -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cronômetro Visual 16-Bits</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --borda-base: 0.4rem; /* Usando variáveis e REM */
+        }
+
         body {
-            display: flex;
+            display: flex; /* Flexbox */
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            min-height: 100vh; /* Unidade responsiva (Viewport Height) */
             margin: 0;
             font-family: 'Press Start 2P', cursive;
             
+            /* Imagem responsiva de fundo */
             background-image: url('image_93ec89.jpg.jfif');
             background-size: cover;
             background-position: center;
@@ -25,149 +31,133 @@
 
         .painel {
             background-color: #0000aa;
-            border: 6px solid #ffffff;
-            box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.8), inset -4px -4px 0px rgba(0, 0, 0, 0.4);
-            padding: 30px;
+            border: var(--borda-base) solid #ffffff;
+            box-shadow: 0.5rem 0.5rem 0px rgba(0, 0, 0, 0.8), inset -0.25rem -0.25rem 0px rgba(0, 0, 0, 0.4);
+            padding: 2rem;
+            
+            /* Unidades responsivas combinadas */
+            width: 90vw; 
+            max-width: 450px;
+            box-sizing: border-box;
+
+            /* CSS Grid na estrutura pai */
+            display: grid;
+            gap: 1.5rem;
+            justify-items: center;
+        }
+
+        .grupo-controles {
+            width: 100%;
+            /* CSS Grid com Auto-Fit (Fluididade sem precisar de Media Query em todos os tamanhos) */
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .controle-item {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 25px;
+            gap: 0.5rem;
+        }
+
+        label.texto {
+            font-size: 0.6rem;
+            text-align: center;
             color: #ffffff;
-            text-shadow: 2px 2px 0px #000000;
-            
-            /* Garante que o painel não ultrapasse a largura da tela */
-            max-width: 90%; 
-            box-sizing: border-box;
-        }
-
-        .controles {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .controles label.texto {
-            font-size: 10px;
             line-height: 1.5;
-            text-align: right;
         }
 
-        .controles input[type="number"] {
+        input[type="number"] {
             font-family: 'Press Start 2P', cursive;
-            padding: 10px;
-            font-size: 14px;
-            width: 80px;
-            border: 4px solid #000;
+            padding: 0.8rem;
+            font-size: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+            border: 0.25rem solid #000;
             background: #fff;
             color: #000;
             text-align: center;
-            box-shadow: inset 4px 4px 0px #cccccc;
+            box-shadow: inset 0.25rem 0.25rem 0px #cccccc;
         }
 
-        .controles input:focus {
-            outline: none;
-            border-color: #ffcc00;
-        }
+        input:focus { outline: none; border-color: #ffcc00; }
 
         .btn-acao {
             font-family: 'Press Start 2P', cursive;
-            padding: 12px 15px;
-            font-size: 10px;
+            padding: 0.8rem;
+            font-size: 0.7rem;
+            width: 100%;
             cursor: pointer;
-            background-color: #ff3333;
             color: white;
-            border: 4px solid #000;
-            box-shadow: 4px 4px 0px #000;
-            text-shadow: 2px 2px 0px #000;
+            border: 0.25rem solid #000;
+            box-shadow: 0.25rem 0.25rem 0px #000;
+            text-shadow: 0.15rem 0.15rem 0px #000;
             text-transform: uppercase;
             transition: transform 0.1s;
             text-align: center;
+            box-sizing: border-box;
         }
 
         .btn-acao:active {
-            transform: translate(4px, 4px);
+            transform: translate(0.25rem, 0.25rem);
             box-shadow: 0px 0px 0px #000;
         }
 
         .btn-azul { background-color: #0088ff; }
         .btn-verde { background-color: #00cc00; }
         
-        input[type="file"] {
-            display: none;
-        }
+        input[type="file"] { display: none; }
 
         .display-tempo {
-            font-size: 3.5rem;
+            /* clamp(): Fonte fluida (Mínimo de 2rem, ideal 8vw, máximo de 3.5rem) */
+            font-size: clamp(2.5rem, 8vw, 3.5rem); 
             color: #ffffaa;
-            letter-spacing: 4px;
+            letter-spacing: 0.2rem;
             text-align: center;
         }
 
         .semaforo {
             background-color: #555555;
-            border: 6px solid #222222;
-            padding: 15px;
-            display: flex;
+            border: var(--borda-base) solid #222222;
+            padding: 1rem;
+            /* Flexbox */
+            display: flex; 
             flex-direction: column;
-            gap: 15px;
-            box-shadow: 8px 8px 0px rgba(0,0,0,0.8), inset -4px -4px 0px rgba(0,0,0,0.5);
+            gap: 1rem;
+            box-shadow: 0.5rem 0.5rem 0px rgba(0,0,0,0.8), inset -0.25rem -0.25rem 0px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 120px;
         }
 
         .caixa-luz {
             background-color: #111;
-            padding: 5px;
-            border: 4px solid #333;
-            box-shadow: inset 4px 4px 0px #000;
+            padding: 0.3rem;
+            border: 0.25rem solid #333;
+            box-shadow: inset 0.25rem 0.25rem 0px #000;
+            display: flex;
+            justify-content: center;
         }
 
         .luz {
-            width: 64px;
-            height: 64px;
+            width: 100%;
+            /* Aspect Ratio: Impede a imagem/caixa de esmagar, mantendo sempre o quadrado perfeito 1:1 */
+            aspect-ratio: 1 / 1; 
             background-color: #222;
-            border-radius: 8px;
+            border-radius: 0.5rem;
         }
 
-        .vermelho.ativo {
-            background-color: #ff0000;
-            box-shadow: 0 0 15px #ff0000, inset 4px 4px 0px #ff8888;
-        }
+        .vermelho.ativo { background-color: #ff0000; box-shadow: 0 0 1.5rem #ff0000, inset 0.25rem 0.25rem 0px #ff8888; }
+        .amarelo.ativo { background-color: #ffff00; box-shadow: 0 0 1.5rem #ffff00, inset 0.25rem 0.25rem 0px #ffffaa; }
+        .verde.ativo { background-color: #00ff00; box-shadow: 0 0 1.5rem #00ff00, inset 0.25rem 0.25rem 0px #88ff88; }
 
-        .amarelo.ativo {
-            background-color: #ffff00;
-            box-shadow: 0 0 15px #ffff00, inset 4px 4px 0px #ffffaa;
-        }
-
-        .verde.ativo {
-            background-color: #00ff00;
-            box-shadow: 0 0 15px #00ff00, inset 4px 4px 0px #88ff88;
-        }
-
-        /* --- REGRAS DE RESPONSIVIDADE PARA CELULARES --- */
-        @media (max-width: 600px) {
+        /* Media Queries (Apenas para ajustes severos em telas minúsculas) */
+        @media (max-width: 380px) {
+            .grupo-controles {
+                grid-template-columns: 1fr; /* Força 1 coluna em telas como iPhone SE antigos */
+            }
             .painel {
-                padding: 15px;
-                gap: 15px;
-            }
-            .display-tempo {
-                font-size: 2.2rem; /* Fonte do tempo menor */
-            }
-            .luz {
-                width: 50px; /* Luzes menores */
-                height: 50px;
-            }
-            .controles input[type="number"] {
-                width: 60px;
-                font-size: 12px;
-                padding: 8px;
-            }
-            .btn-acao {
-                padding: 10px 12px;
-                font-size: 8px; /* Texto dos botões menor */
-            }
-            .controles {
-                gap: 10px;
+                padding: 1.5rem;
             }
         }
     </style>
@@ -175,21 +165,29 @@
 <body>
 
     <div class="painel">
-        <div class="controles">
-            <!-- Botão de alterar fundo -->
-            <label class="btn-acao btn-azul">
-                MUDAR FUNDO
-                <input type="file" id="inputFundo" accept="image/*">
-            </label>
-            
-            <!-- Botão de Mutar -->
-            <button class="btn-acao btn-azul" id="btnMutar">SOM: ON</button>
+        <!-- Controles Superiores usando CSS Grid -->
+        <div class="grupo-controles">
+            <div class="controle-item">
+                <label class="btn-acao btn-azul">
+                    MUDAR FUNDO
+                    <input type="file" id="inputFundo" accept="image/*">
+                </label>
+            </div>
+            <div class="controle-item">
+                <button class="btn-acao btn-azul" id="btnMutar">SOM: ON</button>
+            </div>
         </div>
 
-        <div class="controles">
-            <label class="texto" for="inputTempo">TEMPO<br>(SEGS):</label>
-            <input type="number" id="inputTempo" min="1" value="60">
-            <button class="btn-acao btn-verde" id="btnIniciar">START</button>
+        <!-- Controles Inferiores usando CSS Grid -->
+        <div class="grupo-controles">
+            <div class="controle-item">
+                <label class="texto" for="inputTempo">TEMPO (SEGS):</label>
+                <input type="number" id="inputTempo" min="1" value="60">
+            </div>
+            <div class="controle-item">
+                <label class="texto">&nbsp;</label> <!-- Espaçador invisível para alinhar o Grid -->
+                <button class="btn-acao btn-verde" id="btnIniciar">START</button>
+            </div>
         </div>
 
         <div class="display-tempo" id="display">01:00</div>
